@@ -13,7 +13,7 @@
 #endif // True
 
 #ifndef False
-#define Fakse 0
+#define False 0
 #endif // False
 
 #ifndef Number

@@ -142,8 +142,8 @@ EditResult Rect::layout( XEvent* event )
       XSetPlaneMask( dpy, board->gc, ~0 );
       return EDIT_CONTINUE;
     }
-    Window window = event->xbutton.window;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    Window window; window = event->xbutton.window;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     _x = (double)mx, _y = (double)my;
     last_x = -1;
@@ -325,7 +325,7 @@ EditResult Rect::resize( XEvent* event )
 
   switch( proc_phase ){
   case 0:
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     xx = ROUND(_x), yy = ROUND(_y+_h)-1;
     if( contain_chk( ROUND(_x+_w)-1, ROUND(_y+_h)-1, mx, my, 4 ) )
@@ -356,7 +356,7 @@ EditResult Rect::resize( XEvent* event )
 	XSetPlaneMask( dpy, board->gc, ~0 );
 	return EDIT_CONTINUE;
       }
-      int x1 = xx, y1 = yy, x2 = last_x, y2 = last_y;
+      int x1, y1, x2, y2; x1 = xx; y1 = yy; x2 = last_x; y2 = last_y;
       normal_rect( x1, y1, x2, y2 );
       XSetFunction( dpy, board->gc, GXclear );
       XDrawRectangle( dpy, event->xbutton.window, board->gc,

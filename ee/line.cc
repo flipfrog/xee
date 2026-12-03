@@ -160,9 +160,9 @@ EditResult Line::layout( XEvent* event )
   case 0: // 一回目のクリック。
     if( event->type != ButtonPress && event->xbutton.button != 1 )
       return EDIT_CONTINUE;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
-    Point* point = new Point( (double)mx, (double)my );
+    Point* point; point = new Point( (double)mx, (double)my );
     point_slot.append( point );
     proc_phase = 1;
     return EDIT_CONTINUE;
@@ -443,9 +443,9 @@ EditResult Line::resize( XEvent* event )
 
   switch( proc_phase ){
   case 0:
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
-    for( int i = 1 ; i < 8 ; i++ ){
+    int i; for( i = 1 ; i < 8 ; i++ ){
       for( move_point = 0 ; move_point < point_slot.count() ; move_point++ ){
 	Point* p = point_slot.get(move_point);
 	if( contain_chk( ROUND(p->x), ROUND(p->y), mx, my, i ) )
@@ -489,7 +489,7 @@ EditResult Line::resize( XEvent* event )
       }
       XSetPlaneMask( dpy, gc, board->shape_mask );
       draw( window, 0, 0 );
-      Point* point = point_slot.get( move_point );
+      Point* point; point = point_slot.get( move_point );
       point->x = (double)mx, point->y = (double)my;
       XSetFunction( dpy, gc, GXset );
       draw( window, 0, 0 );
@@ -555,7 +555,7 @@ void  Line::rotate( XEvent* event )
 {
   int mx = event->xbutton.x, my = event->xbutton.y;
   board->quontize( mx, my );
-  for( int i = 0 ; i < point_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < point_slot.count() ; i++ ){
     Point* point = point_slot.get(i);
     point->x -= (double)mx;
     point->y -= (double)my;

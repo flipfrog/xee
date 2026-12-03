@@ -181,8 +181,8 @@ EditResult Arc::layout( XEvent* event )
       XSetPlaneMask( dpy, board->gc, ~0 );
       return EDIT_CANCEL;
     }
-    Window window = event->xbutton.window;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    Window window; window = event->xbutton.window;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     xx[0] = (double)mx, yy[0] = (double)my;
     XSetFunction( dpy, board->gc, GXset );
@@ -196,7 +196,7 @@ EditResult Arc::layout( XEvent* event )
     window = event->xbutton.window;
     switch( event->xbutton.button ){
     case 1: // 左ボタン
-      int mx = event->xbutton.x, my = event->xbutton.y;
+      int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
       board->quontize( mx, my );
       xx[1] = (double)mx, yy[1] = (double)my;
       if( xx[0] == xx[1] && yy[0] == yy[1] ){
@@ -224,7 +224,7 @@ EditResult Arc::layout( XEvent* event )
     window = event->xbutton.window;
     switch( event->xbutton.button ){
     case 1: // 左ボタン
-      int mx = event->xbutton.x, my = event->xbutton.y;
+      int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
       board->quontize( mx, my );
       if( (xx[0]==xx[1] && xx[1]==(double)mx)||
 	 (yy[0]==yy[1] && yy[1]==(double)my) ){
@@ -480,7 +480,7 @@ Boolean Arc::compute_geom()
   dx = xx[2] - _x, dy = yy[2] - _y;
   edx = dx, edy = dy;
 
-  for( int i = 0 ; i < 3 ; i++ )
+  int i; for( i = 0 ; i < 3 ; i++ )
     agl[i] = get_angle( _x - xx[i], yy[i] - _y );
 
   for( i = 1 ; i < 3 ; i++ )
@@ -547,7 +547,7 @@ void Arc::rotate( XEvent* event )
 {
   int mx = event->xbutton.x, my = event->xbutton.y;
   board->quontize( mx, my );
-  for( int i = 0 ; i < 3 ; i++ ){
+  int i; for( i = 0 ; i < 3 ; i++ ){
     xx[i] -= (double)mx;
     yy[i] -= (double)my;
   }

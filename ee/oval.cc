@@ -138,8 +138,8 @@ EditResult Oval::layout( XEvent* event )
       XSetPlaneMask( dpy, board->gc, ~0 );
       return EDIT_CONTINUE;
     }
-    Window window = event->xbutton.window;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    Window window; window = event->xbutton.window;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     _x = (double)mx, _y = (double)my;
     last_x = -1;

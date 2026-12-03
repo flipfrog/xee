@@ -94,4 +94,8 @@ public:
   Boolean xfig( char* fname );
 };
 
+void board_event_func( XEvent* event, CanvasWidget* c, Display* dpy,
+		       GC gc, Window w, void* client_data );
+
+
 #endif /* __board_h */

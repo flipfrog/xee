@@ -10,6 +10,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netdb.h>
+#include <sys/types.h>
 
 #include <local_types.h>
 #include <list.h>
@@ -23,49 +24,47 @@ static int check_last_size( char* s );
 //
 // SkkServ(): コンストラクタ
 //
-SkkServ::SkkServ( char* hn )
+SkkServ::SkkServ( const char* hn )
 {
-  struct sockaddr_in hostaddr;
-  struct hostent *entry;
-  struct servent *serv;
-  struct protoent *proto;
-	
-  if( (serv = getservbyname( SERVICENAME, "tcp" )) == NULL ){
-    serv = new struct servent[1];
-    serv->s_port = PORT_NUMBER;
+  sfd = -1;
+  rfp = wfp = NULL;
+
+  if( hn == NULL && (hn = getenv( "SKKSERVER" )) == NULL )
+    hn = "localhost";
+  strncpy( hostname, hn, sizeof(hostname)-1 );
+  hostname[ sizeof(hostname)-1 ] = 0;
+
+  // ポート番号は /etc/services の skkserv を優先し、無ければ 1178 を使う。
+  char port[16];
+  struct servent* serv = getservbyname( SERVICENAME, "tcp" );
+  snprintf( port, sizeof(port), "%d",
+	   serv != NULL ? ntohs(serv->s_port) : PORT_NUMBER );
+
+  struct addrinfo hints, *res = NULL, *ai;
+  memset( &hints, 0, sizeof(hints) );
+  hints.ai_family = AF_UNSPEC;
+  hints.ai_socktype = SOCK_STREAM;
+  if( getaddrinfo( hostname, port, &hints, &res ) == 0 ){
+    for( ai = res ; ai != NULL ; ai = ai->ai_next ){
+      if( (sfd = socket( ai->ai_family, ai->ai_socktype, ai->ai_protocol )) < 0 )
+	continue;
+      if( connect( sfd, ai->ai_addr, ai->ai_addrlen ) == 0 )
+	break;
+      close( sfd );
+      sfd = -1;
+    }
+    freeaddrinfo( res );
   }
-  memset( (char*)&hostaddr, 0, sizeof(struct sockaddr_in) );
-  if( (proto = getprotobyname( "tcp" )) == NULL )
-    fatal();
-
-  if ((sfd = socket( AF_INET, SOCK_STREAM, proto->p_proto )) < 0)
-    fatal();
-
-  if( hn != NULL ){
-    strcpy( hostname, hn );
+  if( sfd >= 0 ){
+    rfp = fdopen( sfd, "r" );
+    wfp = fdopen( dup(sfd), "w" );
   }else{
-    if( (hn = (char*)getenv( "SKKSERVER" )) == NULL )
-      fatal();
-    strcpy( hostname, hn );
+    // サーバが無くても、ローカル辞書だけで動作を続ける。
+    // （標準エラー出力は端末の文字コードに依存しないよう英語で出す）
+    fprintf( stderr, "xee: cannot connect to SKK server %s:%s; "
+	    "kana-kanji conversion uses the local dictionary only.\n",
+	    hostname, port );
   }
-
-  if( isdigit( hostname[0] ) ){
-    int a1, a2, a3, a4;
-    if (sscanf( hostname,"%d.%d.%d.%d", &a1, &a2, &a3, &a4 ) != 4)
-      fatal();
-    unsigned int ip_address = htonl((a1<<12)|(a2<<8)|(a3<<4)|a4);
-    memcpy( &(hostaddr.sin_addr), &ip_address, sizeof(ip_address) );
-  }else{
-    if( (entry = gethostbyname(hostname)) == NULL)
-      fatal();
-    memcpy( &(hostaddr.sin_addr), entry->h_addr, entry->h_length );
-  }
-  hostaddr.sin_family = AF_INET;
-  hostaddr.sin_port = serv->s_port;
-  if(connect(sfd,(struct sockaddr*)&hostaddr,sizeof(struct sockaddr_in)) < 0)
-    fatal();
-  rfp = fdopen( sfd, "r" );
-  wfp = fdopen( sfd, "w" );
 
   char dict_file[1024];
   sprintf( dict_file, "%s/.skk-jisyo", getenv("HOME") );
@@ -114,7 +113,7 @@ void SkkServ::convert_word( char* in, List<char>* out_slot )
       for( int p = 1 ; buf[ p ] != 0 && buf[ p ] != '\n' ; ){
 	if( buf[p] == 0x5b ) // '[' です (^^ヾ
 	  break;
-	for( int m = p ; buf[ m ] != '/' ; m++ )
+	int m; for( m = p ; buf[ m ] != '/' ; m++ )
 	  ;
 	buf[ m ] = 0;
 //	char* foo = new char[ strlen(&buf[p])+1 ];
@@ -135,6 +134,8 @@ void SkkServ::convert_word( char* in, List<char>* out_slot )
   }
 
   // 次に、サーバと通信を行う。
+  if( sfd < 0 )
+    return;
   fprintf( wfp, "1%s \n", in );
   fflush( wfp );
   char r;
@@ -144,7 +145,7 @@ void SkkServ::convert_word( char* in, List<char>* out_slot )
     fgets( buf, sizeof(buf), rfp );
     // '/'で囲まれた文字列を分解して、out_slot に追加してゆく。
     for( int p = 1 ; buf[ p ] != 0 && buf[ p ] != '\n' ; ){
-      for( int m = p ; buf[ m ] != '/' ; m++ )
+      int m; for( m = p ; buf[ m ] != '/' ; m++ )
 	;
       buf[ m ] = 0;
 //      char* foo = new char[ strlen( &buf[p] )+1 ];

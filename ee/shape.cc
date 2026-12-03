@@ -60,8 +60,8 @@ EditResult Shape::move( XEvent* event )
   case 1:
     switch( event->type ){
     case MotionNotify:
-      Window window = event->xmotion.window;
-      int mx = event->xmotion.x, my = event->xmotion.y;
+      Window window; window = event->xmotion.window;
+      int mx, my; mx = event->xmotion.x; my = event->xmotion.y;
       board->quontize( mx, my );
       if( mx != last_x || my != last_y ){
 	if( last_x >= 0 ){
@@ -86,7 +86,7 @@ EditResult Shape::move( XEvent* event )
 	XSetPlaneMask( dpy, board->gc, board->shape_mask );
 	draw( window, 0, 0 );
 	XSetPlaneMask( dpy, board->gc, board->layout_mask );
-	int dx = last_x - first_x, dy = last_y - first_y;
+	int dx, dy; dx = last_x - first_x; dy = last_y - first_y;
 	draw( window, dx, dy );
 	translate( dx, dy );
 	XSetFunction( dpy, board->gc, GXset );

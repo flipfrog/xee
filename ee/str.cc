@@ -131,7 +131,7 @@ EditResult Str::layout( XEvent* event )
   XSetPlaneMask( dpy, board->gc, board->layout_mask );
   switch( proc_phase ){
   case 0 :
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     _x = (double)mx, _y = (double)my;
     board->skkfep->set_buffer( buf, sizeof(buf) );
@@ -401,7 +401,7 @@ void Str::xfig( FILE* fp, double x, double y )
 	    O_ARC, T_ELLIPS_BY_RAD, SOLID_LINE, UNFILLED );
     fprintf( fp, "0.0 1 0 0 %d %d ",
 	    ROUND(XFS(_x+_w-_h/2.0+x)), ROUND(XFS(_y+_h/2.0+y)) );
-    fprintf( fp, "%g %g %g %g %g %g\n",
+    fprintf( fp, "%d %d %d %d %d %d\n",
 	    ROUND(XFS(_x+_w-_h/2.0+x)), ROUND(XFS(_y+_h+y)),
 	    ROUND(XFS(_x+_w+x)), ROUND(XFS(_y+_h/2.0+y)),
 	    ROUND(XFS(_x+_w-_h/2.0+x)), ROUND(XFS(_y+y)) );

@@ -1,15 +1,15 @@
 //
-// skkfep.h: £Ó£Ë£Ë¤òÍÑ¤¤¤¿¥Õ¥í¥ó¥È¥¨¥ó¥Éµ¡Ç½¤òÄó¶¡¤¹¤ë¡£
+// skkfep.h: ï¼³ï¼«ï¼«ã‚’ç”¨ã„ãŸãƒ•ãƒ­ãƒ³ãƒˆã‚¨ãƒ³ãƒ‰æ©Ÿèƒ½ã‚’æä¾›ã™ã‚‹ã€‚
 //
 #ifndef __skkfep_h
 #define __skkfep_h
 
-// Ê¸»úÆşÎÏ¥â¡¼¥É¡£
+// æ–‡å­—å…¥åŠ›ãƒ¢ãƒ¼ãƒ‰ã€‚
 enum input_mode {
-  Hankaku,   // È¾³Ñ¥í¡¼¥Ş»ú
-  Zenkaku,   // Á´³Ñ¥í¡¼¥Ş»ú
-  Hirakana,  // Á´³Ñ¤Ò¤é²¾Ì¾
-  Katakana,  // Á´³ÑÊÒ²¾Ì¾
+  Hankaku,   // åŠè§’ãƒ­ãƒ¼ãƒå­—
+  Zenkaku,   // å…¨è§’ãƒ­ãƒ¼ãƒå­—
+  Hirakana,  // å…¨è§’ã²ã‚‰ä»®å
+  Katakana,  // å…¨è§’ç‰‡ä»®å
 };
 
 class SkkFep{
@@ -21,19 +21,19 @@ class SkkFep{
   int buf_len;
   input_mode imode;
   input_mode last_kana_mode;
-  int henkan_mode;           // 0:ÄÌ¾ïÆşÎÏ¡¿1:¢¦¥â¡¼¥É¡¿2:¢§¥â¡¼¥É¡£
-  char kana[1024];           // ¢¦¢§¥â¡¼¥É¤ÎÊ¸»ú¥Ğ¥Ã¥Õ¥¡¡£
+  int henkan_mode;           // 0:é€šå¸¸å…¥åŠ›ï¼1:â–½ãƒ¢ãƒ¼ãƒ‰ï¼2:â–¼ãƒ¢ãƒ¼ãƒ‰ã€‚
+  char kana[1024];           // â–½â–¼ãƒ¢ãƒ¼ãƒ‰ã®æ–‡å­—ãƒãƒƒãƒ•ã‚¡ã€‚
   char rom[256];
-  char okuri[8];             // Á÷¤ê¤¬¤Ê¤ò³ÊÇ¼¤¹¤ë¥Ğ¥Ã¥Õ¥¡¡£
-  List<char> *word_slot;     // ÊÑ´¹·ë²Ì¤ò³ÊÇ¼¤¹¤ë¥ê¥¹¥È¡£
-  int current_ref;           // »²¾ÈÃæ¤ÎÊÑ´¹¥ï¡¼¥É¤òº¹¤¹¡£
+  char okuri[8];             // é€ã‚ŠãŒãªã‚’æ ¼ç´ã™ã‚‹ãƒãƒƒãƒ•ã‚¡ã€‚
+  List<char> *word_slot;     // å¤‰æ›çµæœã‚’æ ¼ç´ã™ã‚‹ãƒªã‚¹ãƒˆã€‚
+  int current_ref;           // å‚ç…§ä¸­ã®å¤‰æ›ãƒ¯ãƒ¼ãƒ‰ã‚’å·®ã™ã€‚
   Boolean okuri_mode;
   Boolean alph_mode;
   char okuri_char;
   int cursor_pos;
 
-  void kana_out( Display* dpy, GC gc, Window win, char* s, int x, int y );
-  void insert_str( Display* dpy, GC gc, Window win, char* s, int x, int y );
+  void kana_out( Display* dpy, GC gc, Window win, const char* s, int x, int y );
+  void insert_str( Display* dpy, GC gc, Window win, const char* s, int x, int y );
   void erase_str( Display* dpy, GC gc, Window win, int c, int x, int y );
   void draw_cursor( Display* dpy, GC gc, Window win, int x, int y );
   void erase_cursor( Display* dpy, GC gc, Window win, int x, int y );

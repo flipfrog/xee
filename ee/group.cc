@@ -122,8 +122,8 @@ EditResult Group::layout( XEvent* event )
   case 0: // 一回目のクリック。
     if( event->type != ButtonPress && event->xbutton.button != 1 )
       return EDIT_CONTINUE;
-    Window window = event->xbutton.window;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    Window window; window = event->xbutton.window;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     _x = (double)mx, _y = (double)my;
     last_x = -1;
@@ -157,7 +157,7 @@ EditResult Group::layout( XEvent* event )
       normal_rect( x1, y1, x2, y2 );
       _x = x1, _y = y1, _w = x2 - x1 - 1, _h = y2 - y1 - 1;
 
-      for( int i = board->shapeset.count_shape()-1 ; i >= 0 ; i-- ){
+      int i; for( i = board->shapeset.count_shape()-1 ; i >= 0 ; i-- ){
 	Shape* shape = board->shapeset.get_shape(i);
 	if( shape->contain( ROUND(_x), ROUND(_y), ROUND(_w), ROUND(_h) ) ){
 	  shape_slot.append( shape->duplicate() );
@@ -176,7 +176,7 @@ EditResult Group::layout( XEvent* event )
 	return EDIT_CANCEL;
       }
 
-      double min_x=INT_MAX, min_y=INT_MAX, max_x=INT_MIN, max_y=INT_MIN;
+      double min_x, min_y, max_x, max_y; min_x = INT_MAX; min_y = INT_MAX; max_x = INT_MIN; max_y = INT_MIN;
       for( i = 0 ; i < shape_slot.count() ; i++ ){
 	Shape* shape = shape_slot.get(i);
 	double x, y, w, h;
@@ -337,7 +337,7 @@ EditResult Group::resize( XEvent* event )
 
   switch( proc_phase ){
   case 0:
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
     xx = ROUND(_x), yy = ROUND(_y+_h)-1;
     if( contain_chk( ROUND(_x+_w)-1, ROUND(_y+_h)-1, mx, my, 4 ) )
@@ -368,7 +368,7 @@ EditResult Group::resize( XEvent* event )
 	XSetPlaneMask( dpy, board->gc, ~0 );
 	return EDIT_CONTINUE;
       }
-      int x1 = xx, y1 = yy, x2 = last_x, y2 = last_y;
+      int x1, y1, x2, y2; x1 = xx; y1 = yy; x2 = last_x; y2 = last_y;
       normal_rect( x1, y1, x2, y2 );
       XSetFunction( dpy, board->gc, GXclear );
       XDrawRectangle( dpy, event->xbutton.window, board->gc,
@@ -488,7 +488,7 @@ void Group::ungroup( Window window )
 //
 void Group::rotate( XEvent* event )
 {
-  for( int i = 0 ; i < shape_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < shape_slot.count() ; i++ ){
     Shape* shape = shape_slot.get(i);
     shape->translate( _x, _y );
     shape->rotate( event );

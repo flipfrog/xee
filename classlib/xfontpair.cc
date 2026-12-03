@@ -12,16 +12,51 @@
 #define iskanji(x) ((unsigned char)0x80 & (unsigned char)(x))
 
 //
+// load_font(): フォントを読み込む。指定のフォントが無いときは、代替フォント
+//              を順に試す。どれも無ければ、メッセージを出して終了する。
+//
+static XFontStruct* load_font( Display* dpy, const char* name,
+			      const char** fallbacks )
+{
+  XFontStruct* fs = XLoadQueryFont( dpy, name );
+  for( int i = 0 ; fs == NULL && fallbacks[i] != NULL ; i++ ){
+    if( (fs = XLoadQueryFont( dpy, fallbacks[i] )) != NULL )
+      fprintf( stderr, "xee: font '%s' not found, using '%s' instead.\n",
+	      name, fallbacks[i] );
+  }
+  if( fs == NULL ){
+    fprintf( stderr, "xee: cannot load font '%s'. "
+	    "Install the X11 misc fonts (e.g. xfonts-base / font-misc-misc,"
+	    " font-jis-misc).\n", name );
+    exit( 1 );
+  }
+  return fs;
+}
+
+static const char* hankaku_fallbacks[] = {
+  "-misc-fixed-medium-r-normal--14-*-*-*-c-70-iso8859-1",
+  "-*-fixed-medium-r-normal--14-*-*-*-*-*-iso8859-1",
+  "fixed",
+  NULL,
+};
+
+static const char* zenkaku_fallbacks[] = {
+  "-misc-fixed-medium-r-normal--14-*-*-*-c-140-jisx0208.1983-0",
+  "-*-*-medium-r-normal--14-*-*-*-*-*-jisx0208.1983-0",
+  "-*-*-medium-r-normal--16-*-*-*-*-*-jisx0208.1983-0",
+  "-*-*-*-*-*--*-*-*-*-*-*-jisx0208.1983-0",
+  NULL,
+};
+
+//
 // XFontPair(): コンストラクタ。
 //
 XFontPair::XFontPair( Display* dpy, char* hname, char* zname )
 {
   _dpy = dpy;
   fixed_width_f = True;
-  if( (_hankaku = XLoadQueryFont( dpy, hname )) == NULL )
-    fatal();
-  if( (_zenkaku = XLoadQueryFont( dpy, zname )) == NULL )
-    fatal();
+  _hankaku = load_font( dpy, hname, hankaku_fallbacks );
+  _zenkaku = load_font( dpy, zname, zenkaku_fallbacks );
   if( (_hname = (char*)strdup( (const char*)hname )) == NULL )
     fatal();
   if( (_zname = (char*)strdup( (const char*)zname )) == NULL )
@@ -35,8 +70,7 @@ XFontPair::XFontPair( Display* dpy, char* hname )
 {
   _dpy = dpy;
   fixed_width_f = False;
-  if( (_hankaku = XLoadQueryFont( dpy, hname )) == NULL )
-    fatal();
+  _hankaku = load_font( dpy, hname, hankaku_fallbacks );
   _zenkaku = NULL;
   if( (_hname = (char*)strdup( (const char*)hname )) == NULL )
     fatal();
@@ -51,7 +85,7 @@ XFontPair::~XFontPair()
   if( _hname != NULL ) free( _hname );
   if( _zname != NULL ) free( _zname );
   XFreeFont( _dpy, _hankaku );
-  XFreeFont( _dpy, _zenkaku );
+  if( _zenkaku != NULL ) XFreeFont( _dpy, _zenkaku );
 }
 
 //

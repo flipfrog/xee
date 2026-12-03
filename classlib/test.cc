@@ -62,13 +62,12 @@ static void quit_func( Widget* widget )
   exit(0);
 }
 
-static void scr_proc( Widget* widget )
+static void scr_proc( ScrollbarWidget* scr )
 {
-  ScrollbarWidget* scr = (ScrollbarWidget*)widget;
   printf("pos=%d\n", scr->get_position() );
 }
 
-main( int ac, char** av )
+int main( int ac, char** av )
 {
   Xcontext xcontext( "unix:0" );
   xcontext.connect_skkserv( getenv("SKKSERVER") );
@@ -91,7 +90,7 @@ main( int ac, char** av )
 
   TileWidget* tile = new TileWidget( panel, "タイルだす" );
   char* bits[] = { rect_bits, circle_bits, cross_bits, triangle_bits };
-  for( int i = 0 ; i < 4 ; i++ )
+  int i; for( i = 0 ; i < 4 ; i++ )
     tile->append_bitmap( bits[i], 16, 16 );
   tile->move( 100, check->y()+check->h()+10 );
   tile->callback = notice_func;

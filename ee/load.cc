@@ -4,6 +4,7 @@
 
 */
 #include <stdio.h>
+#include <math.h>
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -197,7 +198,7 @@ static TknType gettoken( FILE* fp )
     }else c = getonechar( fp );
     if( !c )
       return TKN_NOSUCH;
-    if( c != ' ' && c != 9 && c != 0x0a && c != 0x0c )
+    if( c != ' ' && c != 9 && c != 0x0a && c != 0x0c && c != 0x0d ) // 0x0d: DOS版のCRLF
       break;
   }
 
@@ -268,7 +269,7 @@ Boolean Board::load( char* fname )
   }
 
   if( fscanf( fp, "EE %d %d\n", &major, &minor ) == 2 ){
-    Boolean ret;
+    Boolean ret = False; // EE形式(V2)の読み込みは未実装。
     rewind(fp);
 //    ret = load2( this, fp );
     fclose(fp);

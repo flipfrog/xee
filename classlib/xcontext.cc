@@ -63,7 +63,7 @@ void Xcontext::do_dialog_loop( Dialog* dialog, int x, int y )
 //
 void Xcontext::do_main_loop()
 {
-  for( int i = 0 ; i < frame_slot.count() ; i++ )
+  int i; for( i = 0 ; i < frame_slot.count() ; i++ )
     frame_slot.get(i)->realize();
   while(1){
     XEvent event;

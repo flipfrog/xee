@@ -49,7 +49,7 @@ Spline::Spline( Board* board ): Shape( board )
 Spline::Spline( Spline* spline ): Shape( spline )
 {
   point_slot = spline->point_slot;
-  for( int i = 0 ; i < point_slot.count() ; i++ )
+  int i; for( i = 0 ; i < point_slot.count() ; i++ )
     point_slot[i] = new Point( point_slot[i] );
   wpoint_slot = spline->wpoint_slot;
   for( i = 0 ; i < wpoint_slot.count() ; i++ )
@@ -139,7 +139,7 @@ void Spline::draw( Window window, int x, int y )
 Boolean Spline::hit( int x, int y, int hw )
 {
   int last_x, last_y;
-  for( int i = 0 ; i < wpoint_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < wpoint_slot.count() ; i++ ){
     Point* point = wpoint_slot.get( i );
     if( contain_chk( ROUND(point->x), ROUND(point->y), x, y, hw ) )
       return True;
@@ -191,10 +191,10 @@ EditResult Spline::layout( XEvent* event )
       XSetPlaneMask( dpy, board->gc, ~0 );
       return EDIT_CONTINUE;
     }
-    Window window = event->xbutton.window;
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    Window window; window = event->xbutton.window;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
-    Point* p = new Point( (double)mx, (double)my );
+    Point* p; p = new Point( (double)mx, (double)my );
     point_slot.append( p );
     proc_phase = 1;
     XSetFunction( dpy, board->gc, GXcopy );
@@ -313,9 +313,9 @@ EditResult Spline::resize( XEvent* event )
 
   switch( proc_phase ){
   case 0:
-    int mx = event->xbutton.x, my = event->xbutton.y;
+    int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
     board->quontize( mx, my );
-    for( int i = 1 ; i < 8 ; i++ ){
+    int i; for( i = 1 ; i < 8 ; i++ ){
       for( move_point = 0 ; move_point < point_slot.count() ; move_point++ ){
 	Point* p = point_slot.get(move_point);
 	if( contain_chk( ROUND(p->x), ROUND(p->y), mx, my, i ) )
@@ -329,7 +329,7 @@ EditResult Spline::resize( XEvent* event )
     last_x = -1;
     if( i >= 8 )
       return EDIT_CANCEL;
-    Point* p = point_slot.get( move_point );
+    Point* p; p = point_slot.get( move_point );
     save_x = p->x, save_y = p->y;
     make_spline( &point_slot, &ipoint_slot );
     proc_phase = 1;
@@ -356,7 +356,7 @@ EditResult Spline::resize( XEvent* event )
       XSetFunction( dpy, gc, GXclear );
       XSetPlaneMask( dpy, gc, board->shape_mask );
       draw( window, 0, 0 );
-      Point* point = point_slot.get( move_point );
+      Point* point; point = point_slot.get( move_point );
       point->x = (double)mx, point->y = (double)my;
       XSetFunction( dpy, gc, GXset );
       make_spline( &point_slot, &wpoint_slot );
@@ -477,7 +477,7 @@ void Spline::bound( double& x, double& y, double& w, double& h )
 //
 void Spline::translate( double x, double y )
 {
-  for( int i = 0 ; i < point_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < point_slot.count() ; i++ ){
     Point* point = point_slot.get( i );
     point->x += x, point->y += y;
   }
@@ -783,7 +783,7 @@ void Spline::rotate( XEvent* event )
 {
   int mx = event->xbutton.x, my = event->xbutton.y;
   board->quontize( mx, my );
-  for( int i = 0 ; i < point_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < point_slot.count() ; i++ ){
     Point* point = point_slot.get(i);
     point->x -= (double)mx;
     point->y -= (double)my;

@@ -172,7 +172,7 @@ void board_event_func( XEvent* event, CanvasWidget* c, Display* dpy, GC gc,
       XSetDashes( dpy, gc, 0, dot, Number(dot) );
       XSetForeground( dpy, gc, board->grid_pixel );
       int grid_step = board->grid_width;
-      for( int i = 0 ; i < board->paper_w ; i += grid_step )
+      int i; for( i = 0 ; i < board->paper_w ; i += grid_step )
 	XDrawLine( dpy, w, gc, i, 0, i, board->paper_h );
       for( i = 0 ; i < board->paper_h ; i += grid_step )
 	XDrawLine( dpy, w, gc, 0, i, board->paper_w, i );
@@ -362,7 +362,7 @@ void Board::delete_shape( XEvent* event, int mx, int my )
   Display* dpy = event->xany.display;
   Window window = event->xany.window;
   static int ox, oy, last_x, last_y;
-  static proc_phase = 0; // 処理フェーズカウンタ
+  static int proc_phase = 0; // 処理フェーズカウンタ
   switch( event->type ){
   case ButtonPress: // 左ボタンクリックが処理開始のトリガとなる。
     if( event->xbutton.button == 1 ){
@@ -394,7 +394,7 @@ void Board::delete_shape( XEvent* event, int mx, int my )
     switch( proc_phase ){
     case 1: // 最初の矩形の描画
       last_x = mx, last_y = my;
-      int x1 = ox, y1 = oy, x2 = mx, y2 = my;
+      int x1, y1, x2, y2; x1 = ox; y1 = oy; x2 = mx; y2 = my;
       normal_rect( x1, y1, x2, y2 );
       XSetPlaneMask( dpy, gc, layout_mask );
       XSetFunction( dpy, gc, GXset );

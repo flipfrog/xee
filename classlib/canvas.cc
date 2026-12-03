@@ -3,7 +3,7 @@
 //
 #include <stdio.h>
 #include <ctype.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
@@ -23,7 +23,7 @@
 //
 // hscr_callback():
 //
-static void hscr_callback( ScrollbarWidget* scr )
+void CanvasWidget::hscr_callback( ScrollbarWidget* scr )
 {
   CanvasWidget* canvas = (CanvasWidget*)(scr->client_data);
   Display* dpy = canvas->dpy;
@@ -36,7 +36,7 @@ static void hscr_callback( ScrollbarWidget* scr )
 //
 // vscr_callback():
 //
-static void vscr_callback( ScrollbarWidget* scr )
+void CanvasWidget::vscr_callback( ScrollbarWidget* scr )
 {
   CanvasWidget* canvas = (CanvasWidget*)(scr->client_data);
   Display* dpy = canvas->dpy;

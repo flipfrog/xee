@@ -2,7 +2,7 @@
 // frame.cc:
 //
 #include <stdio.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <string.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -137,7 +137,7 @@ void Dialog::realize()
   // 親フレームを得る。
   // 通常ウィンドウマネージャによりReparentWindow()が行われているため、
   // ルートウィンドウ直下のウィンドウまで、リストを追う。
-  Window root, last_win, p_win, curr = parent->window;
+  Window root, last_win, p_win = None, curr = parent->window;
   Window def_root = DefaultRootWindow( xcontext->get_dpy() );
   for( curr = parent->window ; p_win != def_root ; curr = p_win ){
     unsigned int n;

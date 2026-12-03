@@ -7,6 +7,7 @@
 #define __list_h
 
 #include <stdlib.h>
+#include <string.h>
 
 //
 // リストの操作を行うときに利用する、原点識別子。
@@ -259,9 +260,9 @@ template <class T> void List<T>::operator=( List& x )
 //
 template<class T> class Stack: public List<T> {
 public:
-  Stack(){ set_virtual_link(LIST_VIRTUAL); }
-  void push( T* data ){ append( data ); }
-  T* pop(){ T* p = get( count()-1 ); unlink( LIST_END, 0, 1 ); return p; }
+  Stack(){ this->set_virtual_link(LIST_VIRTUAL); }
+  void push( T* data ){ this->append( data ); }
+  T* pop(){ T* p = this->get( this->count()-1 ); this->unlink( LIST_END, 0, 1 ); return p; }
   void swap_top()
     {
       T *save_first = pop(), *save_secound = pop();
@@ -270,4 +271,4 @@ public:
     }
 };
 
-#endif __list_h
+#endif // __list_h
