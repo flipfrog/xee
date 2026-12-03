@@ -331,7 +331,8 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
   switch( henkan_mode ){
   case 0: // 通常入力モード ***************************************************
     if( tmp[0] == 8 ){
-      if( strlen(buf) > 0 )
+      // 行頭では消す文字が無い。
+      if( strlen(buf) > 0 && cursor_pos > 0 )
 	erase_str( dpy, gc, win, check_del_size(buf,cursor_pos), x, y );
       return False;
     }
@@ -952,9 +953,10 @@ void SkkFep::erase_str( Display* dpy, GC gc, Window window,
   if( c <= 0 || strlen(buf) == 0 )
     return;
   if( c > cursor_pos ){
-    printf("SkkFep::erase_str(): warning! '#erase_str > cursor_pos'\n");
+    // カーソルより前の文字数を超えて消そうとしたときは、消せる分だけにする。
     c = cursor_pos;
-    abort();
+    if( c <= 0 )
+      return;
   }
 
   erase_cursor( dpy, gc, window, _x, _y );
