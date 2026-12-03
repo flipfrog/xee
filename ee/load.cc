@@ -187,7 +187,7 @@ static TknType gettoken( FILE* fp )
 {
   static unsigned char last_char = 0;
   TknType token;
-  char buf[ 128 ];
+  static char buf[ 128 ]; // lvalue が指すので、関数を抜けても残す。
   char c;
   int  i;
 
