@@ -44,7 +44,7 @@ extern char* mdate;
  main():
 
 */
-main( int ac, char** av )
+int main( int ac, char** av )
 {
   struct stat stbuf;
 #if 0
@@ -107,7 +107,7 @@ main( int ac, char** av )
   }
 #endif // 0
 
-  char* dsp_name = "unix:0";
+  char* dsp_name = (char*)":0";
   if( getenv("DISPLAY") != NULL )
     dsp_name = getenv("DISPLAY");
   xcontext = new Xcontext(dsp_name);

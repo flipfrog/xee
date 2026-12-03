@@ -2,7 +2,7 @@
 // panel.cc:
 //
 #include <stdio.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <X11/Xlib.h>
 #include <local_types.h>
 #include <list.h>
@@ -103,7 +103,7 @@ void PanelWidget::resize( int w, int h )
     Widget* widget = widget_slot.get(i);
     switch( widget->widget_type ){
     case WT_CANVAS:
-      int cw = widget->w(), ch = widget->h();
+      int cw, ch; cw = widget->w(); ch = widget->h();
       if( widget->x()+widget->w() >= _w )
 	cw = w - widget->x();
       if( widget->y()+widget->h() >= _h )

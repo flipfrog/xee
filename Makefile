@@ -1,13 +1,11 @@
 #
 #
 all:
-	(cd classlib;make)
-	(cd ee;make)
+	$(MAKE) -C classlib
+	$(MAKE) -C ee
 
 clean:
-	(cd classlib;make clean)
-	(cd ee;make clean)
+	$(MAKE) -C classlib clean
+	$(MAKE) -C ee clean
 
-depend:
-	(cd classlib;make depend)
-	(cd ee;make depend)
+.PHONY: all clean

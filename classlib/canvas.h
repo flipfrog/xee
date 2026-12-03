@@ -10,8 +10,8 @@ class CanvasWidget: public Widget {
   void set_scrollbar_geometry();
   int canvas_x, canvas_y, canvas_width, canvas_height;
   Window view_win, canvas_win;
-  friend static void hscr_callback( ScrollbarWidget* scr );
-  friend static void vscr_callback( ScrollbarWidget* scr );
+  static void hscr_callback( ScrollbarWidget* scr );
+  static void vscr_callback( ScrollbarWidget* scr );
 public:
   CanvasWidget( Widget* parent, char* name );
   ~CanvasWidget();

@@ -7,7 +7,7 @@
 char* ls_string( LineStyle ls );
 char* lm_string( LineMode lm );
 char* rs_string( RoundStyle rs );
-char* bool_string( Boolean b );
+const char* bool_string( Boolean b );
 char* font_size_string( FontSize f_size );
 Boolean yesno_box( Frame* parent, char* msg, char* confirm, char* cancel );
 Boolean selectABC_box( Frame* parent, char* str,

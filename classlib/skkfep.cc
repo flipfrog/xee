@@ -180,7 +180,7 @@ static struct {
   { "zn", "′" }, { "zp", "〒" }, { "zq", "《" }, { "zr", "々" },
   { "zs", "ヽ" }, { "zt", "〆" }, { "zv", "※" }, { "zw", "》" },
   { "zx", ":-" }, { "zB", "←" }, { "zC", "℃" }, { "zD", "ゞ" },
-  { "zF", "→" }, { "zG", "—" }, { "zM", "〓" }, { "zN", "↓" },
+  { "zF", "→" }, { "zG", "\xa1\xbd" /* EUC-JP A1BD: em dash */ }, { "zM", "〓" }, { "zN", "↓" },
   { "zP", "↑" }, { "zQ", "〈" }, { "zR", "仝" }, { "zS", "ヾ" },
   { "zT", "§" }, { "zV", "÷" }, { "zW", "〉" }, { "zX", ":-)" },
 };
@@ -282,7 +282,7 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
       backword_cursor( dpy, gc, win, x, y );
       break;
     case 4: // C-d
-      int tmp_buf_len = strlen(buf);
+      int tmp_buf_len; tmp_buf_len = strlen(buf);
       if( cursor_pos < tmp_buf_len && tmp_buf_len > 0 ){
 	forword_cursor( dpy, gc, win, x, y );
 	erase_cursor( dpy, gc, win, x, y );
@@ -331,7 +331,8 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
   switch( henkan_mode ){
   case 0: // 通常入力モード ***************************************************
     if( tmp[0] == 8 ){
-      if( strlen(buf) > 0 )
+      // 行頭では消す文字が無い。
+      if( strlen(buf) > 0 && cursor_pos > 0 )
 	erase_str( dpy, gc, win, check_del_size(buf,cursor_pos), x, y );
       return False;
     }
@@ -549,7 +550,7 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
       return False;
       break;
     case 0x07:
-      int erase_cnt = strlen(kana)+strlen(rom)+2;
+      int erase_cnt; erase_cnt = strlen(kana)+strlen(rom)+2;
       if( okuri_mode )
 	erase_cnt += strlen(okuri)+1;
       erase_str( dpy, gc, win, erase_cnt, x, y );
@@ -708,7 +709,7 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
       delete word_slot;
       break;
     case 0x0d:
-      char* p = word_slot->get(current_ref);
+      char* p; p = word_slot->get(current_ref);
       erase_str( dpy, gc, win, strlen(p)+2, x, y );
       if( okuri_mode )
 	erase_str( dpy, gc, win, strlen( okuri ), x, y );
@@ -861,7 +862,7 @@ static Boolean check_prefix( char* s )
 //
 // kana_out(): 文字を出力する。▽モードのときは、内部バッファに文字を追加する。
 //
-void SkkFep::kana_out( Display* dpy, GC gc, Window win, char* s, int x, int y )
+void SkkFep::kana_out( Display* dpy, GC gc, Window win, const char* s, int x, int y )
 {
   if( okuri_mode ){
     static char sokuon[3];
@@ -911,7 +912,7 @@ void SkkFep::kana_out( Display* dpy, GC gc, Window win, char* s, int x, int y )
 // insert_str(): 文字列をカーソルの直後に挿入する。
 //
 void SkkFep::insert_str( Display* dpy, GC gc, Window window,
-			char* s, int _x, int _y )
+			const char* s, int _x, int _y )
 {
   int t_width = xfp->text_width( "Z" );
   erase_cursor( dpy, gc, window, _x, _y );
@@ -952,9 +953,10 @@ void SkkFep::erase_str( Display* dpy, GC gc, Window window,
   if( c <= 0 || strlen(buf) == 0 )
     return;
   if( c > cursor_pos ){
-    printf("SkkFep::erase_str(): warning! '#erase_str > cursor_pos'\n");
+    // カーソルより前の文字数を超えて消そうとしたときは、消せる分だけにする。
     c = cursor_pos;
-    abort();
+    if( c <= 0 )
+      return;
   }
 
   erase_cursor( dpy, gc, window, _x, _y );

@@ -4,6 +4,9 @@
 #ifndef __local_types_h
 #define __local_types_h
 
+// キャンバス描画を TrueColor でも動かすための Xlib 関数の置き換え。
+#include <vcanvas.h>
+
 #ifndef Boolean
 #define Boolean int
 #endif // Boolean
@@ -13,7 +16,7 @@
 #endif // True
 
 #ifndef False
-#define Fakse 0
+#define False 0
 #endif // False
 
 #ifndef Number

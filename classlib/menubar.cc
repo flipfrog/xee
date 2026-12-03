@@ -3,7 +3,7 @@
 //
 #include <stdio.h>
 #include <ctype.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <X11/Xlib.h>
@@ -46,9 +46,9 @@ void MenubarWidget::event_proc( XEvent* event )
     case ButtonPress:
       if( status & WIDGET_ACTIVE_MASK == 0 )
 	return;
-      int mx = event->xbutton.x, my = event->xbutton.y;
-      XFontPair* xfp = get_default_xfp();
-      for( int i = 0 ; i < menu_slot.count() ; i++ ){
+      int mx, my; mx = event->xbutton.x; my = event->xbutton.y;
+      XFontPair* xfp; xfp = get_default_xfp();
+      int i; for( i = 0 ; i < menu_slot.count() ; i++ ){
 	Menu* menu = menu_slot.get(i);
 	int m_width = xfp->text_width( menu->label );
 	if( mx >= menu->_x && mx < menu->_x+m_width ){

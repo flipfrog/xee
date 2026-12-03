@@ -46,14 +46,14 @@ protected:
     { draw_3d_frame( window, x, y, w, h ); }
   void draw_pushed_3d_frame( int x, int y, int w, int h )
     { draw_pushed_3d_frame( window, x, y, w, h ); }
-  void draw_3d_box( Window w, int x, int y, int w, int h );
-  void draw_pushed_3d_box( Window w, int x, int y, int w, int h );
-  void draw_3d_frame( Window w, int x, int y, int w, int h );
-  void draw_pushed_3d_frame( Window w, int x, int y, int w, int h );
-  void draw_Utriangle( Window w, int x, int y, int w, int h );
-  void draw_Dtriangle( Window w, int x, int y, int w, int h );
-  void draw_Ltriangle( Window w, int x, int y, int w, int h );
-  void draw_Rtriangle( Window w, int x, int y, int w, int h );
+  void draw_3d_box( Window win, int x, int y, int w, int h );
+  void draw_pushed_3d_box( Window win, int x, int y, int w, int h );
+  void draw_3d_frame( Window win, int x, int y, int w, int h );
+  void draw_pushed_3d_frame( Window win, int x, int y, int w, int h );
+  void draw_Utriangle( Window win, int x, int y, int w, int h );
+  void draw_Dtriangle( Window win, int x, int y, int w, int h );
+  void draw_Ltriangle( Window win, int x, int y, int w, int h );
+  void draw_Rtriangle( Window win, int x, int y, int w, int h );
   void create_pixels();
 public:
   WidgetType widget_type;

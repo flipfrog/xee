@@ -2,7 +2,7 @@
 // check.cc: チェックウィジェットクラス
 //
 #include <stdio.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <string.h>
 #include <local_types.h>
 #include <list.h>

@@ -370,7 +370,7 @@ char* rs_string( RoundStyle rs )
 //
 // bool_string():
 //
-char * bool_string( Boolean b )
+const char * bool_string( Boolean b )
 {
   return b?"true":"false";
 }

@@ -10,7 +10,7 @@ class SkkServ {
   char hostname[256];
   List<char> local_dict;
 public:
-  SkkServ( char* hostname );
+  SkkServ( const char* hostname );
   ~SkkServ();
   void convert_word( char* in, List<char>* out_slot );
   Boolean complesion_word( char* in, char* out );

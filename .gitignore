@@ -32,3 +32,9 @@
 *.app
 
 .idea/
+
+# Build outputs
+classlib/xtest
+ee/xee
+obj/
+.DS_Store

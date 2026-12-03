@@ -43,13 +43,13 @@ Boolean ShapeSet::save_file( FILE* fp )
 Boolean ShapeSet::tex_file( FILE* fp )
 {
   double max_x = 0, max_y = 0;
-  for( int i = 0 ; i < shape_slot.count() ; i++ ){
+  int i; for( i = 0 ; i < shape_slot.count() ; i++ ){
     double x, y, w, h;
     shape_slot.get( i )->bound( x, y, w, h );
     if( x+w > max_x ) max_x = x+w;
     if( y+h > max_y ) max_y = y+h;
   }
-  fprintf( fp, "\\begin{picture}(%d,%d)\n", max_x, max_y );
+  fprintf( fp, "\\begin{picture}(%d,%d)\n", (int)(max_x+0.5), (int)(max_y+0.5) );
   for( i = 0 ; i < shape_slot.count() ; i++ )
     shape_slot.get( i )->tex( fp, max_y, 0, 0 );
   fprintf( fp, "\\end{picture}\n" );
