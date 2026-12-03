@@ -68,9 +68,14 @@ Board::Board( Xcontext* _xcontext )
   unsigned long p[2], pm[3];
   Display* dpy = xcontext->get_dpy();
   Colormap cmap = DefaultColormap( dpy, DefaultScreen(dpy) );
+  // 8bit PseudoColor ならカラーセルを確保して、プレーンを直接使う。
+  // TrueColor などで確保できないときは、仮想キャンバス(vcanvas.h)を使い、
+  // インデックス値を自前で決める。
+  Boolean virtual_canvas = False;
   if( !XAllocColorCells( dpy, cmap, False, pm, 3, p, 2 ) ){
-    fprintf( stderr, "Board::Board(): cannot allocate color cells.\n");
-    exit(errno);
+    virtual_canvas = True;
+    pm[0] = 0x01, pm[1] = 0x02, pm[2] = 0x04;
+    p[0] = 0x08, p[1] = 0x10;
   }
   grid_pixel = p[0], bg_pixel = p[1];
   shape_mask = pm[0], layout_mask = pm[1], cursor_mask = pm[2];
@@ -99,10 +104,37 @@ Board::Board( Xcontext* _xcontext )
 //    { "red",      bg_pixel|shape_mask|layout_mask|cursor_mask }
     { "yellow",      bg_pixel|shape_mask|layout_mask|cursor_mask }
   };
-  for( int i = 0 ; i < Number(color_table) ; i++ )
-    XStoreNamedColor( dpy, cmap, color_table[i].name, color_table[i].pixel,
-		     DoRed|DoGreen|DoBlue );
-  XSetWindowBackground( dpy, canvas->get_canvas_window(), bg_pixel );
+  if( !virtual_canvas ){
+    for( int i = 0 ; i < Number(color_table) ; i++ )
+      XStoreNamedColor( dpy, cmap, color_table[i].name, color_table[i].pixel,
+		       DoRed|DoGreen|DoBlue );
+    XSetWindowBackground( dpy, canvas->get_canvas_window(), bg_pixel );
+  }else{
+    // インデックス値（下位８ビット）→実際の色の変換表を作る。
+    unsigned long real[ Number(color_table) ];
+    for( int i = 0 ; i < Number(color_table) ; i++ ){
+      XColor sc, ec;
+      if( XAllocNamedColor( dpy, cmap, color_table[i].name, &sc, &ec ) )
+	real[i] = sc.pixel;
+      else
+	real[i] = WhitePixel( dpy, DefaultScreen(dpy) );
+    }
+    unsigned long planes = shape_mask|layout_mask|cursor_mask;
+    unsigned long lut[256];
+    for( int v = 0 ; v < 256 ; v++ ){
+      unsigned long base = (v & grid_pixel) ? grid_pixel : bg_pixel;
+      unsigned long key = base | (v & planes);
+      lut[v] = real[ Number(color_table)/2 ]; // 見つからなければ背景色。
+      for( int i = 0 ; i < Number(color_table) ; i++ )
+	if( color_table[i].pixel == key ){
+	  lut[v] = real[i];
+	  break;
+	}
+    }
+    vcanvas_attach( dpy, canvas->get_canvas_window(), bg_pixel );
+    vcanvas_set_lut( lut );
+    XSetWindowBackground( dpy, canvas->get_canvas_window(), lut[bg_pixel] );
+  }
   XUndefineCursor( dpy, canvas->get_canvas_window() );
 //  xfp = new XFontPair( xcontext->get_dpy(), "fm8x16", "fmk16" );
   xfp = new XFontPair( xcontext->get_dpy(), "7x14", "k14" );

@@ -5,7 +5,8 @@ include ../config.mk
 
 SRCS = widget.cc button.cc xfontpair.cc check.cc tile.cc \
 	message.cc icon.cc scrollbar.cc  menubar.cc text.cc \
-	panel.cc frame.cc skkserv.cc skkfep.cc canvas.cc xcontext.cc
+	panel.cc frame.cc skkserv.cc skkfep.cc canvas.cc xcontext.cc \
+	vcanvas.cc
 
 HDRS = $(addprefix $(OBJDIR)/,$(wildcard *.h))
 OBJS = $(SRCS:%.cc=$(OBJDIR)/%.o)

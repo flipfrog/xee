@@ -27,11 +27,11 @@ make
 cd ee && ./xee [file.epc]
 ```
 
-- **8bit PseudoColor の X サーバが必要。** 描画がカラーマップのプレーンマスク
-  （`XAllocColorCells`）を使っているため、24bit TrueColor の画面では
-  `cannot allocate color cells` で終了する。
-  - Xvfb: `Xvfb :1 -screen 0 1100x1000x8`
-  - XQuartz: 設定 → 出力 → 色 を「256色」にして再起動（未検証）
+- 24bit TrueColor と 8bit PseudoColor のどちらの X サーバでも動く。
+  描画はもともと 8bit PseudoColor のカラーセルのビットプレーンを使う方式で、
+  TrueColor では `classlib/vcanvas.cc` がキャンバスを画面外の仮想フレーム
+  バッファに描かせ、色に変換してウィンドウへ転送する。
+- macOS では XQuartz を入れて、その上で実行する。
 - フォント `7x14` と `k14`（JIS X 0208）を使う。無い場合は代替フォントを探す。
 - かな漢字変換は SKK サーバ（環境変数 `SKKSERVER`、既定 `localhost:1178`）と
   `~/.skk-jisyo` を使う。サーバが無くても起動できる。
