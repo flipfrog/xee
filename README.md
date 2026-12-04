@@ -38,3 +38,23 @@ cd ee && ./xee [file.epc]
 - 図形は「クリックで始点 → クリックで終点」で描く。
 - `ee/testdatas/test.epc` などは DOS 版のデータで Shift_JIS。読み込むときは
   `iconv -f SHIFT_JIS -t EUC-JP` で変換する。
+
+## SKK サーバ（かな漢字変換）
+
+`skkserv/Dockerfile` で、SKK サーバ（dbskkd-cdb）と辞書（SKK-JISYO.L）の
+コンテナを作れる。辞書は EUC-JP で、xee の内部の文字コードと同じ。
+
+```sh
+docker build -t xee-skkserv skkserv
+docker run -d --name xee-skkserv -p 127.0.0.1:1178:1178 xee-skkserv
+
+cd ee && ./xee          # SKKSERVER を指定しなければ localhost:1178 に繋ぐ
+```
+
+- 止めるときは `docker rm -f xee-skkserv`。
+- サーバに繋がらないと、起動時に標準エラー出力へ
+  `xee: cannot connect to SKK server ...` と出て、ローカル辞書だけで変換する。
+- ローカル辞書 `~/.skk-jisyo` も EUC-JP で書く。今の ddskk などは UTF-8 で
+  保存することがあるので、そのときは `iconv -f UTF-8 -t EUC-JP` で変換する。
+- 文字列ツールで入力するとき、`Ctrl-J` でかなモードに、`l` で英字モードに切り替える。
+  大文字で始めると変換の対象になり、スペースで変換、Return で確定する。
