@@ -332,8 +332,15 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
   case 0: // 通常入力モード ***************************************************
     if( tmp[0] == 8 ){
       // 行頭では消す文字が無い。
-      if( strlen(buf) > 0 && cursor_pos > 0 )
-	erase_str( dpy, gc, win, check_del_size(buf,cursor_pos), x, y );
+      if( strlen(buf) > 0 && cursor_pos > 0 ){
+	if( strlen(rom) > 0 ){
+	  // 入力途中のローマ字は、表示と一緒に rom[] からも消す。
+	  erase_str( dpy, gc, win, 1, x, y );
+	  rom[ strlen(rom)-1 ] = 0;
+	}else{
+	  erase_str( dpy, gc, win, check_del_size(buf,cursor_pos), x, y );
+	}
+      }
       return False;
     }
     if( tmp[0] == 0x0d )
@@ -357,11 +364,13 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
 	break;
       case 'l':
 	if( rom[0] != 'z' ){
+	  // 入力途中の "n" は「ん」にして、残りのローマ字は捨てる。
+	  erase_str( dpy, gc, win, strlen(rom), x, y );
+	  if( strcmp( rom, "n" ) == 0 )
+	    insert_str( dpy, gc, win, (imode==Hirakana)?"ん":"ン", x, y );
+	  rom[0] = 0;
 	  last_kana_mode = imode;
 	  imode = upper_case?Zenkaku:Hankaku;
-	  erase_str( dpy, gc, win, strlen(rom), x, y );
-	  if( tmp[0] == 'n' )
-	    insert_str( dpy, gc, win, (imode==Hirakana)?"ん":"ン", x, y );
 	  return False;
 	}
 	break;
@@ -388,6 +397,14 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
 	  rom[0] = 0;
 	  return False;
 	}
+      }
+
+      // "n'" は「ん」にする（' は記号の表にもあるので先に調べる）。
+      if( tmp[0] == '\'' && strcmp( rom, "n" ) == 0 ){
+	erase_str( dpy, gc, win, strlen(rom), x, y );
+	insert_str( dpy, gc, win, (imode==Hirakana)?"ん":"ン", x, y );
+	rom[0] = 0;
+	return False;
       }
 
       // 句読点等の記号を調べる。
@@ -602,6 +619,13 @@ Boolean SkkFep::event_proc( GC gc, XEvent* event, int x, int y )
       // アルファベット変換モードでなく、記号文字が入力された場合は、rom[]
       // の内容を消して、全角記号を出力する。ただし、rom[]=="n" だったとき
       // は、'ん' を出力してから全角記号を出力する。
+      // ただし "n'" は「ん」だけにする。
+      if( !alph_mode && tmp[0] == '\'' && strcmp( rom, "n" ) == 0 ){
+	erase_str( dpy, gc, win, strlen(rom), x, y );
+	kana_out( dpy, gc, win, (imode==Hirakana)?"ん":"ン", x, y );
+	rom[0] = 0;
+	return False;
+      }
       if( !alph_mode && strlen( jmode_tbl[ tmp[0] ] ) > 0 ){
 	erase_str( dpy, gc, win, strlen(rom), x, y );
 	if( rom[0] == 'n' ){

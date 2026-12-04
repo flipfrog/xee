@@ -20,6 +20,7 @@
 #define SERVICENAME "skkserv"
 
 static int check_last_size( char* s );
+static void append_candidate( List<char>* out_slot, const char* cand );
 
 //
 // SkkServ(): コンストラクタ
@@ -116,10 +117,7 @@ void SkkServ::convert_word( char* in, List<char>* out_slot )
 	int m; for( m = p ; buf[ m ] != '/' ; m++ )
 	  ;
 	buf[ m ] = 0;
-//	char* foo = new char[ strlen(&buf[p])+1 ];
-//	strcpy( foo, &buf[p] );
-//	out_slot->append( foo );
-	out_slot->append( strdup(&buf[p]) );
+	append_candidate( out_slot, &buf[p] );
 	p += strlen( &buf[ p ] )+1;
       }
       // 見付けた行をリストの先頭に移動させる。
@@ -148,14 +146,26 @@ void SkkServ::convert_word( char* in, List<char>* out_slot )
       int m; for( m = p ; buf[ m ] != '/' ; m++ )
 	;
       buf[ m ] = 0;
-//      char* foo = new char[ strlen( &buf[p] )+1 ];
-//      strcpy( foo, &buf[p] );
-//      out_slot->append( foo );
-      out_slot->append( strdup(&buf[p]) );
+      append_candidate( out_slot, &buf[p] );
       p += strlen( &buf[ p ] )+1;
     }
   }else while( read( sfd, &r, 1 ) > 0 && r != '\n') // 変換失敗。
     ;
+}
+
+//
+// append_candidate(): 候補を out_slot に追加する。
+// 今の SKK 辞書は「斬;人を斬る」のように ';' の後に注釈を付けるので、
+// 注釈を取り除く。EUC-JP の２バイト文字は両バイトとも 0x80 以上なので、
+// ';' を探して切っても文字を壊さない。
+//
+static void append_candidate( List<char>* out_slot, const char* cand )
+{
+  char* c = strdup( cand );
+  char* semi = strchr( c, ';' );
+  if( semi != NULL && semi != c )
+    *semi = 0;
+  out_slot->append( c );
 }
 
 //
