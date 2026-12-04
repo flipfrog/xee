@@ -689,7 +689,11 @@ Boolean Board::tex( char* fname )
 	  MAJOR_VERSION, MINOR_VERSION );
   fprintf( fp, "%% '%s' All rights reserved, Copyright(C) 1993"
 	  "Fujitsu limited.\n", fname );
-  fprintf( fp, "\\setlength{\\unitlength}{0.00553in}\n" );
+  // DOS 版は 16ドットの画面で 0.00833in、24ドットの画面で 0.00553in を
+  // 使っていた（eedefs.h の eeIPD）。X 版は 14ドットのフォント（7x14、k14）で
+  // 座標が 16ドットの画面と同じ尺度なので、0.00833in にする。
+  // 0.00553in だと、図に対して文字が約1.5倍大きくなる。
+  fprintf( fp, "\\setlength{\\unitlength}{0.00833in}\n" );
 
   shapeset.tex_file( fp );
 
