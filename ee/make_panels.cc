@@ -64,6 +64,25 @@ static void cancel_func( Widget* w )
 }
 
 //
+// file_name_with_ext(): ファイル名の欄から、拡張子を補ったファイル名を作る。
+// 欄のバッファ（入力できる最大文字数＋１バイト）に直接 strcat すると
+// 溢れるので、別のバッファで作り、欄に収まるときだけ欄にも書き戻す。
+// 拡張子の有無は、ディレクトリ名ではなくファイル名の部分で調べる。
+//
+static char* file_name_with_ext( TextWidget* text, const char* ext )
+{
+  static char name[1024];
+  snprintf( name, sizeof(name), "%s", text->get_string() );
+  const char* base = strrchr( name, '/' );
+  if( strchr( base != NULL ? base : name, '.' ) == NULL &&
+      strlen( name ) + strlen( ext ) < sizeof(name) )
+    strcat( name, ext );
+  if( (int)strlen( name ) <= text->get_input_len() )
+    text->set_string( name );
+  return name;
+}
+
+//
 // fig_button_func():
 //
 static void fig_button_func( Widget* w )
@@ -71,10 +90,7 @@ static void fig_button_func( Widget* w )
   Dialog* dialog = (Dialog*)(w->client_data);
   Board* board = (Board*)(dialog->client_data);
   TextWidget* text = (TextWidget*)(dialog->search_by_name_widget("file-name"));
-  char* s = text->get_string();
-  if( strchr( s, '.' ) == NULL )
-    strcat( s, ".fig" );
-  text->set_string( s );
+  char* s = file_name_with_ext( text, ".fig" );
   if( board->xfig( s ) )
     dialog->done_dialog_loop();
 }
@@ -87,10 +103,7 @@ static void tex_button_func( Widget* w )
   Dialog* dialog = (Dialog*)(w->client_data);
   Board* board = (Board*)(dialog->client_data);
   TextWidget* text = (TextWidget*)(dialog->search_by_name_widget("file-name"));
-  char* s = text->get_string();
-  if( strchr( s, '.' ) == NULL )
-    strcat( s, ".tex" );
-  text->set_string( s );
+  char* s = file_name_with_ext( text, ".tex" );
   if( board->tex( s ) )
     dialog->done_dialog_loop();
 }
@@ -104,10 +117,7 @@ static void load_button_func( Widget* w )
   Board* board = (Board*)(dialog->client_data);
   TextWidget* text =
     (TextWidget*)(dialog->search_by_name_widget("file-name"));
-  char* s = text->get_string();
-  if( strchr( s, '.' ) == NULL )
-    strcat( s, ".epc" );
-  text->set_string( s );
+  char* s = file_name_with_ext( text, ".epc" );
   if( board->load( s ) )
     dialog->done_dialog_loop();
 }
@@ -123,10 +133,7 @@ static void save_button_func( Widget* w )
     (CheckWidget*)(dialog->search_by_name_widget("msdos-compatibility"));
   board->msdos_compatibility = check->get_value();
   TextWidget* text = (TextWidget*)(dialog->search_by_name_widget("file-name"));
-  char* s = text->get_string();
-  if( strchr( s, '.' ) == NULL )
-    strcat( s, ".epc" );
-  text->set_string( s );
+  char* s = file_name_with_ext( text, ".epc" );
   if( board->save( s ) )
     dialog->done_dialog_loop();
 }
@@ -289,6 +296,9 @@ static void undelete_func( Menuitem* item )
     board->deleted_shape.get_shape( board->deleted_shape.count_shape()-1 );
   board->shapeset.append_shape( shape );
   board->deleted_shape.unlink_shape( LIST_END, 0, 1 );
+  // 戻した図形を描く（描かないと、再描画するまで表示されない）。
+  shape->draw( board->canvas->get_canvas_window(), 0, 0 );
+  board->update_f = True;
   XSetPlaneMask( dpy, gc, ~0 );
   XSetFunction( dpy, gc, GXcopy );
 }

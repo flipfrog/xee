@@ -20,6 +20,7 @@ public:
   void event_proc( XEvent* event );
   void set_skk_host( char* name );
   inline char* get_string(){ return buf; }
+  inline int get_input_len(){ return input_len; }
   void set_string( char* s );
   void set_label( char* s );
   void set_input_len( int len );
